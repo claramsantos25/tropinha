@@ -1,0 +1,895 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tropinha da Obra — Piloto 01: Diária x Empreitada</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --obra-amber: #f59e0b;
+      --obra-terracotta: #c2410c;
+      --obra-asphalt: #1c1917;
+      --obra-cream: #fffbeb;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #141210;
+      color: #f5f5f4;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Bangers', cursive;
+      letter-spacing: 0.04em;
+    }
+
+    /* Faixa de sinalização de obra animada */
+    .hazard-stripe {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #f59e0b,
+        #f59e0b 14px,
+        #1c1917 14px,
+        #1c1917 28px
+      );
+      animation: stripeMove 12s linear infinite;
+    }
+
+    @keyframes stripeMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 112px 0; }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-8px) rotate(1deg); }
+    }
+
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    @keyframes wobbleComic {
+      0%, 100% { transform: rotate(-1.5deg); }
+      50% { transform: rotate(1.5deg); }
+    }
+
+    .animate-float-slow {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    .animate-pulse-badge {
+      animation: pulseBadge 2.4s ease-in-out infinite;
+    }
+
+    .comic-card {
+      box-shadow: 6px 6px 0px #090807;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+    }
+
+    .comic-card:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 9px 9px 0px #f59e0b;
+    }
+
+    .comic-border {
+      border: 2px solid #292524;
+    }
+
+    .scene-pill-active {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      color: #141210;
+      border-color: #fef3c7;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+    }
+
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Efeito de trepidação ao testar o piso fofo */
+    @keyframes floorCrackShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-5px, 3px) rotate(-1deg); }
+      40% { transform: translate(5px, -3px) rotate(1deg); }
+      60% { transform: translate(-4px, -2px) rotate(-0.6deg); }
+      80% { transform: translate(4px, 2px) rotate(0.6deg); }
+    }
+
+    .shake-crack {
+      animation: floorCrackShake 0.45s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-400 selection:text-stone-950">
+
+  <!-- Barra de sinalização animada no topo -->
+  <div class="w-full h-3 hazard-stripe border-b border-stone-900"></div>
+
+  <!-- Cabeçalho / Navegação -->
+  <header class="sticky top-0 z-40 bg-stone-950/90 backdrop-blur-md border-b border-stone-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="#topo" class="flex items-center gap-3 group">
+        <span class="w-10 h-10 rounded-xl bg-amber-500 text-stone-950 font-display text-2xl flex items-center justify-center border-2 border-stone-950 shadow-[3px_3px_0px_#ea580c] group-hover:rotate-6 transition-transform">
+          TO
+        </span>
+        <div>
+          <span class="block font-display text-2xl leading-none text-amber-400">TROPINHA DA OBRA</span>
+          <span class="text-xs text-stone-400 font-medium">Piloto 01 • Resenha no canteiro</span>
+        </div>
+      </a>
+
+      <nav class="flex items-center gap-2 sm:gap-4 text-sm font-semibold">
+        <a href="#elenco" class="px-3 py-2 rounded-lg text-stone-300 hover:text-amber-400 hover:bg-stone-900 transition">Elenco</a>
+        <a href="#roteiro" class="px-3 py-2 rounded-lg text-stone-300 hover:text-amber-400 hover:bg-stone-900 transition">Roteiro</a>
+        <a href="#simulador" class="px-3 py-2 rounded-lg text-stone-300 hover:text-amber-400 hover:bg-stone-900 transition">Diária x Empreitada</a>
+        <button id="soundToggleBtn" type="button" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-300 border border-stone-700 flex items-center gap-2 transition cursor-pointer" aria-pressed="false">
+          <span id="soundIcon">🔇</span>
+          <span id="soundLabel" class="hidden sm:inline">SFX Off</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Seção Hero -->
+  <section id="topo" class="relative overflow-hidden pt-10 pb-16 sm:pt-14 sm:pb-24 px-4 sm:px-6">
+    <!-- Fundo decorativo sutil -->
+    <div class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-amber-500/10 blur-3xl"></div>
+    <div class="pointer-events-none absolute bottom-0 -left-24 w-80 h-80 rounded-full bg-orange-600/10 blur-3xl"></div>
+
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-6 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-semibold animate-pulse-badge">
+          <span>🚧</span>
+          <span>EPISÓDIO PILOTO • "DIÁRIA X EMPREITADA"</span>
+        </div>
+
+        <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl leading-[0.95] text-white">
+          QUANDO A OBRA VIRA <span class="text-amber-400">COMÉDIA</span> NO PRUMO
+        </h1>
+
+        <p class="text-stone-300 text-base sm:text-lg leading-relaxed max-w-xl">
+          Na diária, Tião transforma assentamento em obra de arte. Na empreitada, acelera tanto que Clebinho filma a gambiarra sem perceber — e Bigode só descobre depois.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a href="#roteiro" class="px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold text-sm sm:text-base border-2 border-stone-950 shadow-[4px_4px_0px_#ea580c] transition active:translate-y-0.5">
+            Ler Roteiro Ilustrado
+          </a>
+          <a href="#simulador" class="px-6 py-3.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 font-bold text-sm sm:text-base border border-stone-600 transition">
+            Testar Ritmo de Obra
+          </a>
+        </div>
+
+        <!-- Destaques rápidos -->
+        <div class="grid grid-cols-3 gap-3 pt-4 border-t border-stone-800/90 max-w-lg">
+          <div class="bg-stone-900/90 rounded-xl p-3 border border-stone-800">
+            <span class="block font-display text-2xl text-amber-400">4 CENAS</span>
+            <span class="text-xs text-stone-400">08:55 às 12:00</span>
+          </div>
+          <div class="bg-stone-900/90 rounded-xl p-3 border border-stone-800">
+            <span class="block font-display text-2xl text-amber-400">5 BOLINHAS</span>
+            <span class="text-xs text-stone-400">Assentamento no Pingo</span>
+          </div>
+          <div class="bg-stone-900/90 rounded-xl p-3 border border-stone-800">
+            <span class="block font-display text-2xl text-amber-400">100% CAOS</span>
+            <span class="text-xs text-stone-400">Oxente, prosa &amp; causos</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ilustração principal animada -->
+      <div class="lg:col-span-6">
+        <div class="relative rounded-2xl bg-stone-900 p-3 sm:p-4 border-2 border-stone-700 comic-card animate-float-slow">
+          <div class="relative rounded-xl overflow-hidden bg-stone-950 aspect-video">
+            <img
+              src="https://lh3.googleusercontent.com/gg-dl/AHiVA1mzngmOT7CimLHKQAAtSk88RloH9BARooCOJeLZAYsNvIuZH6Y6hCKiglhG_WN-nz_Pt7Vb1KimWTruxGd77z6Ouzi8uKoB1DEeCSjxqw05U2lkNZFSfybe4CjhuRSM_8Xagk27YAgwtYv20oZ2weLpChZjgaWa5FlrQ3gXy3GqKhMRbg=s0"
+              alt="Bigode, Tião da Massa e Clebinho no canteiro de obras"
+              onerror="this.src='https://placehold.co/960x540/292524/f59e0b?text=Tropinha+da+Obra'"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-xs sm:text-sm text-stone-300">
+            <span><strong class="text-amber-400">Elenco Principal:</strong> Bigode, Tião da Massa e Clebinho</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-stone-800 text-amber-300 border border-stone-700 font-medium">Arte Conceitual</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seção Elenco -->
+  <section id="elenco" class="py-16 px-4 sm:px-6 bg-stone-900/60 border-y border-stone-800/80">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 reveal-item">
+        <div>
+          <span class="text-xs font-extrabold tracking-widest uppercase text-amber-400">Um Canteiro no Interior do Nordeste</span>
+          <h2 class="font-display text-4xl sm:text-5xl text-white mt-1">PERSONAGENS DO PILOTO</h2>
+        </div>
+        <p class="text-sm text-stone-400 max-w-md">
+          Entre café coado, prosa comprida e conta apertada, cada um empurra a confusão da sala para um lado.
+        </p>
+      </div>
+
+      <div id="castGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Cards preenchidos e interativos -->
+        <article data-char="Bigode" class="cast-card rounded-2xl bg-stone-900 p-5 border-2 border-stone-800 comic-card cursor-pointer reveal-item flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-2xl">🧔🏻‍♂️</span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-stone-800 text-amber-300">62 anos</span>
+            </div>
+            <h3 class="font-display text-3xl text-white">BIGODE</h3>
+            <p class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-3">Mestre de Obras</p>
+            <p class="text-sm text-stone-300 leading-relaxed">
+              Mandão, pão-duro e cheio de causos da época em que, segundo ele, assentava uma casa antes do calor do meio-dia tocar. Cuida da equipe, das contas e da Kombi que roda entre a praça e as obras.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-800 text-xs text-stone-400">
+            <strong class="text-amber-300">Motor cômico:</strong> Avareza, orgulho e causos exagerados.
+          </div>
+        </article>
+
+        <article data-char="Tião da Massa" class="cast-card rounded-2xl bg-stone-900 p-5 border-2 border-stone-800 comic-card cursor-pointer reveal-item flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-11 h-11 rounded-xl bg-orange-500/20 border border-orange-400/40 flex items-center justify-center text-2xl">🧢</span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-stone-800 text-orange-300">42 anos</span>
+            </div>
+            <h3 class="font-display text-3xl text-white">TIÃO DA MASSA</h3>
+            <p class="text-xs font-bold uppercase tracking-wider text-orange-400 mb-3">Pedreiro</p>
+            <p class="text-sm text-stone-300 leading-relaxed">
+              Pedreiro vivido, bom de prosa e ligeiro na negociação. Na diária, vira artesão; na empreitada, inventa um jeito de correr com o serviço.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-800 text-xs text-stone-400">
+            <strong class="text-orange-300">Motor cômico:</strong> Improviso, negociação e justificativas absurdas.
+          </div>
+        </article>
+
+        <article data-char="Clebinho" class="cast-card rounded-2xl bg-stone-900 p-5 border-2 border-stone-800 comic-card cursor-pointer reveal-item flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-11 h-11 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-2xl">📱</span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-stone-800 text-sky-300">20 anos</span>
+            </div>
+            <h3 class="font-display text-3xl text-white">CLEBINHO</h3>
+            <p class="text-xs font-bold uppercase tracking-wider text-sky-400 mb-3">Ajudante &amp; Criador</p>
+            <p class="text-sm text-stone-300 leading-relaxed">
+              Ajudante sonhador e aspirante a influenciador. Filma Tião porque acha o serviço impressionante e acaba mostrando a gambiarra sem querer.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-stone-800 text-xs text-stone-400">
+            <strong class="text-sky-300">Motor cômico:</strong> Ingenuidade, câmera ligada e revelações sem querer.
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Caixa de destaque dinâmico ao clicar no elenco -->
+      <div id="charSpotlight" class="mt-6 rounded-2xl bg-stone-950 border border-amber-500/30 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3">
+          <span id="spotlightEmoji" class="text-3xl">🎬</span>
+          <div>
+            <p id="spotlightTitle" class="font-bold text-amber-300 text-sm sm:text-base">Dica de leitura do roteiro</p>
+            <p id="spotlightDesc" class="text-stone-300 text-xs sm:text-sm">Toque em qualquer personagem acima para ver sua função exata na virada da história.</p>
+          </div>
+        </div>
+        <button id="filterByCharBtn" type="button" class="shrink-0 px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/40 text-xs font-bold transition cursor-pointer">
+          Ver cenas do personagem
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seção Roteiro Interativo Ilustrado -->
+  <section id="roteiro" class="py-16 sm:py-20 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 reveal-item">
+        <div>
+          <span class="text-xs font-extrabold tracking-widest uppercase text-amber-400">Causo de Obra no Interior Nordestino</span>
+          <h2 class="font-display text-4xl sm:text-5xl text-white mt-1">PILOTO 01: DIÁRIA X EMPREITADA</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="viewModeAllBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-stone-950 border border-amber-300 cursor-pointer">
+            Cena Selecionada
+          </button>
+          <button id="viewModeFullBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-800 text-stone-200 border border-stone-700 hover:bg-stone-700 cursor-pointer">
+            Roteiro Completo
+          </button>
+        </div>
+      </div>
+
+      <!-- Seletor de Cenas -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8" role="tablist" aria-label="Cenas do Piloto 01">
+        <button type="button" data-scene="0" class="scene-tab scene-pill-active rounded-2xl p-3.5 text-left border transition cursor-pointer">
+          <span class="block text-xs font-extrabold uppercase opacity-80">Cena 1 • 08:55</span>
+          <span class="font-display text-2xl block leading-tight mt-0.5">A DIÁRIA LENTA</span>
+        </button>
+        <button type="button" data-scene="1" class="scene-tab rounded-2xl p-3.5 text-left bg-stone-900 text-stone-200 border-stone-800 hover:border-amber-500/50 border transition cursor-pointer">
+          <span class="block text-xs font-extrabold uppercase text-amber-400">Cena 2 • 10:15</span>
+          <span class="font-display text-2xl block leading-tight mt-0.5">A NEGOCIAÇÃO</span>
+        </button>
+        <button type="button" data-scene="2" class="scene-tab rounded-2xl p-3.5 text-left bg-stone-900 text-stone-200 border-stone-800 hover:border-amber-500/50 border transition cursor-pointer">
+          <span class="block text-xs font-extrabold uppercase text-amber-400">Cena 3 • 10:20</span>
+          <span class="font-display text-2xl block leading-tight mt-0.5">BOLINHAS NO CHÃO</span>
+        </button>
+        <button type="button" data-scene="3" class="scene-tab rounded-2xl p-3.5 text-left bg-stone-900 text-stone-200 border-stone-800 hover:border-amber-500/50 border transition cursor-pointer">
+          <span class="block text-xs font-extrabold uppercase text-amber-400">Cena 4 • 11:58</span>
+          <span class="font-display text-2xl block leading-tight mt-0.5">O TESTE DO PISO</span>
+        </button>
+      </div>
+
+      <!-- Container de exibição das cenas -->
+      <div id="scriptContainer" class="space-y-8">
+        <!-- Renderizado via JavaScript -->
+      </div>
+
+      <!-- Navegação anterior / próxima cena -->
+      <div id="sceneStepper" class="mt-8 flex items-center justify-between gap-4 pt-6 border-t border-stone-800">
+        <button id="prevSceneBtn" type="button" class="px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+          ← Cena Anterior
+        </button>
+        <span id="sceneCounter" class="text-xs sm:text-sm font-bold text-amber-400">Cena 1 de 4</span>
+        <button id="nextSceneBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 border border-amber-300 text-sm font-extrabold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+          Próxima Cena →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seção Interativa: Simulador Diária x Empreitada -->
+  <section id="simulador" class="py-16 px-4 sm:px-6 bg-stone-900/70 border-t border-stone-800">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-10 reveal-item">
+        <span class="text-xs font-extrabold tracking-widest uppercase text-amber-400">Brincadeira Interativa</span>
+        <h2 class="font-display text-4xl sm:text-5xl text-white mt-1">SIMULADOR: DIÁRIA X EMPREITADA</h2>
+        <p class="text-sm sm:text-base text-stone-300 mt-2">
+          Veja o ritmo de Tião na diária e na empreitada; depois, bata no piso e teste o tal Assentamento no Pingo.
+        </p>
+      </div>
+
+      <div class="rounded-3xl bg-stone-950 border-2 border-stone-800 p-5 sm:p-8 comic-card">
+        <!-- Botões de modo -->
+        <div class="flex flex-wrap justify-center gap-3 mb-7">
+          <button id="modeDiariaBtn" type="button" class="px-5 py-2.5 rounded-xl font-extrabold text-sm bg-amber-500 text-stone-950 border-2 border-amber-200 cursor-pointer transition">
+            🐢 Modo Diária (07:00–10:15)
+          </button>
+          <button id="modeEmpreitadaBtn" type="button" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-stone-800 text-stone-200 border border-stone-700 hover:bg-stone-700 cursor-pointer transition">
+            ⚡ Modo Empreitada (10:20–11:58)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Métricas -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="p-4 rounded-2xl bg-stone-900 border border-stone-800">
+              <span class="text-xs uppercase tracking-wider text-stone-400 font-bold">Postura do Tião</span>
+              <p id="simPosture" class="font-display text-2xl text-amber-400 mt-1">ARTISTA DO ALINHAMENTO MOLECULAR</p>
+              <p id="simQuote" class="text-sm italic text-stone-300 mt-1.5">"Piso assentado na correria cria trauma emocional."</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-4 rounded-2xl bg-stone-900 border border-stone-800">
+                <span class="text-xs text-stone-400 block">Pisos Assentados</span>
+                <span id="simTiles" class="font-display text-3xl text-white">04 PEÇAS</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-stone-900 border border-stone-800">
+                <span class="text-xs text-stone-400 block">Argamassa Gasta</span>
+                <span id="simMortar" class="font-display text-3xl text-amber-300">CAPRICHADA</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sala interativa com pisos clicáveis -->
+          <div class="lg:col-span-7">
+            <div class="rounded-2xl bg-stone-900 border border-stone-800 p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-stone-400">Clique nas peças para pisar</span>
+                <span id="simStatusBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300">Ritmo: Lento</span>
+              </div>
+
+              <div id="floorTilesGrid" class="grid grid-cols-4 gap-2.5 sm:gap-3">
+                <!-- 8 peças geradas via JS -->
+              </div>
+
+              <p id="floorFeedback" class="mt-4 text-xs sm:text-sm text-stone-300 bg-stone-950/90 border border-stone-800 rounded-xl p-3">
+                Toque em uma peça do piso para ver o resultado.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rodapé -->
+  <footer class="mt-auto bg-stone-950 border-t border-stone-800 py-8 px-4 sm:px-6 text-center sm:text-left">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-stone-400">
+      <div>
+        <strong class="text-amber-400 font-display text-xl tracking-wide">TROPINHA DA OBRA</strong>
+        <span class="mx-2">•</span>
+        <span>Piloto 01 — Diária x Empreitada</span>
+      </div>
+      <div>Roteiro ilustrado interativo • Edição para apresentação e leitura</div>
+    </div>
+  </footer>
+
+  <script>
+    // Dados completos das 4 cenas do Piloto 01
+    const SCENES_DATA = [
+      {
+        id: 0,
+        tag: "Cena 1 • Manhã (08:55)",
+        title: "INT. CASA EM REFORMA — INTERIOR DO NORDESTE — MANHÃ",
+        image: "https://lh3.googleusercontent.com/gg-dl/AHiVA1nqIgiEhQ7x1b3uAsc_ANoTbaE_lEaD1A9VTGandIIFVpNcKTqsF3fWIJEtPg9DGR7Ev8qpil3z8OHfhpWsVZF1WpnDhBBCsoQYooJLG3aLJgHagt-UV12SgDNJDVlrz38vHr_LHsZ43GPz_v9TXLZnyiJH9vcA-AIk8MJ-K3Qu_0hH4Q=s0",
+        caption: "Cena 1 (Diária): no sobrado de um bairro antigo do interior nordestino, Bigode cobra agilidade enquanto Tião examina o porcelanato com lupa e pincel; Clebinho grava tudo.",
+        characters: ["Clebinho", "Tião da Massa", "Bigode"],
+        blocks: [
+          { type: "action", text: "Num povoado do interior do Nordeste, uma casa simples está sendo reformada perto da feira. O sol esquenta a rua de barro; na sala, caixas de piso, sacos de argamassa e uma desempenadeira dentada esperam serviço. Um radinho toca forró baixinho." },
+          { type: "action", text: "CLEBINHO (20) mexe a argamassa num balde com a velocidade de quem ainda não tomou café. Com a outra mão, grava tudo na vertical, tentando falar como influenciador." },
+          { type: "dialogue", char: "Clebinho", paren: "(fazendo voz de influenciador)", speech: "Bom dia, minha gente! Direto da reforma da casa de seu Bigode: piso novo, argamassa no ponto e o mestre Tião prometendo serviço caprichado. Aqui a obra anda... no ritmo dela." },
+          { type: "action", text: "Clebinho vira a câmera para o centro da sala. Sentado num banquinho de madeira minúsculo, TIÃO DA MASSA (42) encara uma única pedra de porcelanato no chão como se estivesse jogando xadrez contra a morte. Em quase duas horas de trabalho, existem exatamente TRÊS pisos assentados." },
+          { type: "action", text: "Tião pega um pincel fino de pintura escolar, assopra um grão de poeira invisível de cima da argamassa e dá uma batidinha tão leve com o martelo de borracha que nem faz barulho." },
+          { type: "action", text: "A porta se abre de supetão. Entra BIGODE (62), chapéu de palha torto, prancheta debaixo do braço. Ele olha os três pisos, confere o relógio e sacode o pulso, como se a culpa fosse do ponteiro." },
+          { type: "dialogue", char: "Bigode", paren: "(indignado)", speech: "Três peças, Tião?! Desde cedo? Nesse passo tu termina a sala no dia de São Nunca!" },
+          { type: "dialogue", char: "Tião da Massa", paren: "(sem levantar os olhos)", speech: "Devagar se vai longe, Bigode. Tô conferindo o esquadro, o nível e o alinhamento. Na diária, o artista respeita a peça." },
+          { type: "dialogue", char: "Bigode", paren: "(andando em círculos)", speech: "Artista? Tu tá é fazendo exposição! Cadê a produtividade? Na minha época eu levantava parede, aprumava, rebocava e ainda sobrava tempo pra tomar café!" },
+          { type: "dialogue", char: "Clebinho", paren: "(olhos brilhando, virando o celular pro mestre)", speech: "Caraca, Seu Bigode! O senhor era tipo um Vingador da construção civil! Posso jogar esse corte no Reels?" },
+          { type: "dialogue", char: "Bigode", paren: "(apontando a prancheta)", speech: "E tu, Tião, bota essa desempenadeira pra cantar! A argamassa não vai se espalhar sozinha. Tô pagando diária, não patrocinando museu!" },
+          { type: "dialogue", char: "Tião da Massa", paren: "(apoiando o queixo na mão, filosófico)", speech: "Paciência, Bigode. Piso assentado na correria cria trauma emocional. Na diária eu sou artesão. Cê ia mandar o cara pintar a Monalisa na pressa?" },
+          { type: "dialogue", char: "Bigode", paren: "(bufando)", speech: "Se o pintor da Monalisa trabalhasse nesse passo, homem, o café coado esfriava três vezes antes dele acabar!" }
+        ]
+      },
+      {
+        id: 1,
+        tag: "Cena 2 • Dia (10:15)",
+        title: "INT. CASA EM REFORMA — INTERIOR DO NORDESTE — DIA (10:15)",
+        image: null,
+        caption: null,
+        characters: ["Clebinho", "Tião da Massa", "Bigode"],
+        blocks: [
+          { type: "action", text: "O relógio marca 10:15. O calor já aperta. Só QUATRO peças estão assentadas; Tião confere o nível e o alinhamento com calma. Clebinho prepara mais argamassa na masseira." },
+          { type: "dialogue", char: "Clebinho", paren: "(olhando a parede pela quinta vez)", speech: "Seu Tião, já conferiu esse nível umas cinco vezes. Minha marmita não recebe tanta vistoria." },
+          { type: "dialogue", char: "Tião da Massa", paren: "(esticando a linha)", speech: "E vou conferir seis. Parede torta não endireita com reza, não, cabra." },
+          { type: "action", text: "A porta abre de novo. Bigode entra, vê o quarto piso e fecha os olhos por três segundos, segurando o ar para não infartar. Ele respira fundo, guarda a prancheta e encara Tião com olhar de jogador de pôquer." },
+          { type: "dialogue", char: "Bigode", paren: "(perdendo a paciência)", speech: "Chega! Na diária tu mede até a sombra da peça. Vamos fechar por empreitada: assenta essa sala toda e te pago trezentos e cinquenta. Termina hoje." },
+          { type: "action", text: "Os olhos de Tião dão uma piscada rápida de interesse, mas ele logo faz cara de quem tá morrendo de dor." },
+          { type: "dialogue", char: "Tião da Massa", paren: "(põe a mão na lombar)", speech: "Empreitada? Aí muda a conversa, patrão. Tem recorte, tem rodapé, tem soleira... serviço miúdo também toma tempo." },
+          { type: "dialogue", char: "Bigode", paren: "(cortando rápido)", speech: "Trezentos. E não inventa moda. Eu quero piso no nível, junta alinhada e rodapé assentado." },
+          { type: "dialogue", char: "Tião da Massa", paren: "(solta uma risada curta)", speech: "Trezentos? Pra recortar, assentar e rejuntar essa sala? Aí tu quer obra pronta e bolso cheio, Bigode. Quatrocentos e cinquenta." },
+          { type: "dialogue", char: "Bigode", paren: "(levando a mão ao peito)", speech: "Quatrocentos e cinquenta? Tu quer assentar piso ou comprar a casa? Trezentos e vinte, última oferta." },
+          { type: "dialogue", char: "Tião da Massa", paren: "(finge voltar ao trabalho lento)", speech: "Então fica na diária, patrão. Vou tirar essa peça e conferir de novo." },
+          { type: "action", text: "Bigode range os dentes e faz conta nos dedos tremendo." },
+          { type: "dialogue", char: "Bigode", paren: "(estendendo a mão, vencido)", speech: "Tá bom, trezentos e cinquenta. Mas sem conversa: quero tudo assentado hoje." },
+          { type: "dialogue", char: "Tião da Massa", paren: "(aperta a mão dele)", speech: "Combinado. O senhor pode deixar comigo." },
+          { type: "dialogue", char: "Bigode", paren: "(satisfeito, sem olhar o serviço)", speech: "Vou buscar mais argamassa. Quando eu voltar, quero ver essa sala andando!" },
+          { type: "action", text: "Bigode sai. Não viu o método de Tião nem desconfia da gambiarra que vem por aí." }
+        ]
+      },
+      {
+        id: 2,
+        tag: "Cena 3 • Dia (10:20)",
+        title: "INT. CASA EM REFORMA — INTERIOR DO NORDESTE — DIA (10:20)",
+        image: null,
+        caption: null,
+        characters: ["Tião da Massa", "Clebinho"],
+        blocks: [
+          { type: "action", text: "Assim que a porta bate, a dor nas costas de Tião desaparece num estalo. Ele dá um pulo do banquinho, estala o pescoço, vira o boné pra trás e abre um sorriso elétrico." },
+          { type: "dialogue", char: "Tião da Massa", paren: "(acorda num pulo)", speech: "Agora é empreitada, meu patrão! Bora espalhar essa argamassa que o piso não se assenta sozinho!" },
+          { type: "dialogue", char: "Clebinho", paren: "(espantado)", speech: "O senhor tava com dor nas costas agora há pouco." },
+          { type: "dialogue", char: "Tião da Massa", paren: "", speech: "Era dor de diária. Na empreitada, até a coluna trabalha!" },
+          { type: "action", text: "Tião ignora completamente a desempenadeira dentada. Ele pega uma colher de pedreiro pequena e começa a jogar cinco bolinhas minúsculas de argamassa (do tamanho de bolas de gude) no chão — uma em cada ponta e uma no meio: PLOC! PLOC! PLOC! PLOC! PLOC!" },
+          { type: "action", text: "Em seguida, Tião arremessa a peça de porcelanato por cima das bolinhas feito um disco de frisbee e dá duas batidas rápidas com o joelho: TUM-TUM!" },
+          { type: "dialogue", char: "Tião da Massa", paren: "", speech: "Próximo!" },
+          { type: "action", text: "Montagem em velocidade absurda de desenho animado: Tião vira um furacão, joga bolinhas de massa pro alto que caem nos lugares certos, desliza de joelhos pela sala assentando três fileiras por segundo, corta o rodapé e encaixa tudo sem nem olhar. Clebinho corre atrás dele suando em bicas pra abastecer o balde." },
+          { type: "action", text: "Bigode continua fora, buscando material, sem ver o serviço. Em montagem acelerada, Tião espalha cinco montinhos de argamassa sob cada placa e assenta peça após peça. Clebinho acompanha a correria, admirado." },
+          { type: "dialogue", char: "Tião da Massa", paren: "(trabalhando em velocidade supersônica)", speech: "Bolinha não, cabra! É aplicação econômica de argamassa. Um pingo em cada canto e outro no meio. Serviço ligeiro e massa no saco!" },
+          { type: "action", text: "Tião espalha apenas cinco montinhos de argamassa sob cada placa, sem usar a desempenadeira dentada para cobrir toda a base. Bate com o cabo da colher: toc, toc. A peça fica oca." },
+          { type: "dialogue", char: "Tião da Massa", paren: "(orgulhoso)", speech: "Pronto. Assentamento no Pingo. Nome bonito, economia maior ainda." },
+          { type: "action", text: "Clebinho, sem perceber que aquilo é uma gambiarra, filma Tião trabalhando e aproxima a câmera para mostrar os cinco montinhos antes de cobrir a peça." },
+          { type: "dialogue", char: "Clebinho", paren: "(narrando, genuinamente admirado)", speech: "Olha aí, pessoal: o mestre Tião tá assentando o piso com cinco pontos de massa. Eu achei que tinha que passar na peça toda! Aprendi uma técnica nova hoje." },
+          { type: "action", text: "Tião percebe a câmera apontada para o serviço, mas está ocupado assentando a próxima peça. Clebinho publica o vídeo sem malícia e volta a preparar a massa." }
+        ]
+      },
+      {
+        id: 3,
+        tag: "Cena 4 • Dia (11:58)",
+        title: "INT. CASA EM REFORMA — INTERIOR DO NORDESTE — QUASE MEIO-DIA",
+        image: "https://lh3.googleusercontent.com/gg-dl/AHiVA1ncTjxxw5NfKEo-rJtOS9QwCVOFVobboXDzIEOKfKgVU5_Mdbf7pvYVwfKzKRN0PB0d9regqeJzAm8EwSgwGl54t6sDGjKz1HrCqXcBZBFEGagu8CTsfpzaSFBwu2pOjp3FIu1tXPDnZ8t-5wk6vpnEjv16AO0xWfPfq2heBrjgsViC=s0",
+        caption: "Cena 4 (Desfecho): Bigode vê o vídeo de Clebinho, percebe a gambiarra e testa o piso oco.",
+        characters: ["Tião da Massa", "Bigode", "Clebinho"],
+        blocks: [
+          { type: "action", text: "Bigode volta com mais argamassa. A sala está pronta e Tião estende a mão para receber. Bigode, ainda sem saber como o serviço foi feito, pega o celular de Clebinho para ver o vídeo." },
+          { type: "dialogue", char: "Bigode", paren: "(sorrindo, contando as notas)", speech: "Terminou mesmo? Oxente, até que a empreitada valeu. Cadê o vídeo, menino?" },
+          { type: "action", text: "No vídeo, Clebinho mostra de perto Tião colocando cinco montinhos de argamassa e assentando a placa por cima. O áudio sai alto: toc, toc. Bigode para de contar o dinheiro." },
+          { type: "dialogue", char: "Bigode", paren: "(o sorriso some)", speech: "Peraí. Tu assentou o piso em cima de cinco bolotas?" },
+          { type: "dialogue", char: "Tião da Massa", paren: "(tentando manter a pose)", speech: "Cinco pontos bem distribuídos, patrão. Técnica econômica." },
+          { type: "dialogue", char: "Bigode", paren: "(bate de leve no piso com o cabo da colher)", speech: "E esse som oco é economia também?" },
+          { type: "action", text: "Bigode bate em outra peça: TOC-TOC. Pisa com cuidado. A placa balança e uma junta estala. Ele encara Tião; Clebinho continua segurando o celular, sem entender por que os dois ficaram quietos." },
+          { type: "dialogue", char: "Clebinho", paren: "(sincero)", speech: "Mas ficou ligeiro, seu Bigode. Eu filmei pra mostrar o serviço dele." },
+          { type: "dialogue", char: "Bigode", paren: "(apontando para a tela)", speech: "Mostrou foi a prova, menino! Tião, eu te paguei pela sala assentada, não por um piso toc-toc!" },
+          { type: "dialogue", char: "Tião da Massa", paren: "(já pegando a desempenadeira)", speech: "Calma, Bigode. A gente levanta essas peças, passa argamassa direito e assenta de novo." },
+          { type: "dialogue", char: "Bigode", paren: "(entregando a ferramenta)", speech: "Agora tu falou bonito. E o retrabalho fica por conta do artista." },
+          { type: "action", text: "Tião olha para a desempenadeira dentada, depois para o celular ainda gravando. Clebinho vira a câmera para si." },
+          { type: "dialogue", char: "Clebinho", paren: "(encerrando o vídeo)", speech: "Aprendizado de hoje: quando o piso faz toc-toc, tem serviço pra fazer de novo." }
+        ]
+      }
+    ];
+
+    const CHARACTER_SPOTLIGHTS = {
+      "Bigode": {
+        emoji: "🧔🏻‍♂️",
+        title: "Bigode — O Mestre Pão-Duro",
+        desc: "Cobra serviço no grito, puxa causo de 1988 e acha que a Kombi, a equipe e a argamassa rendiam mais no tempo dele."
+      },
+      "Tião da Massa": {
+        emoji: "🧢",
+        title: "Tião da Massa — O Artista da Argamassa",
+        desc: "Na diária, confere nível, esquadro e alinhamento como artesão; na empreitada, inventa o Assentamento no Pingo para correr com o serviço."
+      },
+      "Clebinho": {
+        emoji: "📱",
+        title: "Clebinho — O Cinegrafista Sem Querer",
+        desc: "Filma Tião com admiração, publica o vídeo sem malícia e acaba revelando a gambiarra para Bigode."
+      }
+    };
+
+    // Controle de áudio procedural simples com Tone.js (opcional)
+    let soundEnabled = false;
+    let audioReady = false;
+
+    async function playSfx(kind) {
+      if (!soundEnabled || typeof Tone === "undefined") return;
+      try {
+        if (!audioReady) {
+          await Tone.start();
+          audioReady = true;
+        }
+        const synth = new Tone.MembraneSynth().toDestination();
+        if (kind === "ploc") {
+          synth.triggerAttackRelease("C4", "16n");
+        } else if (kind === "crack") {
+          synth.triggerAttackRelease("G1", "8n");
+        } else if (kind === "pop") {
+          synth.triggerAttackRelease("A3", "32n");
+        }
+      } catch (err) {
+        // Ignora bloqueios de áudio se o navegador restringir
+      }
+    }
+
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+    const soundIcon = document.getElementById("soundIcon");
+    const soundLabel = document.getElementById("soundLabel");
+
+    soundToggleBtn.addEventListener("click", async () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.setAttribute("aria-pressed", String(soundEnabled));
+      if (soundEnabled) {
+        soundIcon.textContent = "🔊";
+        soundLabel.textContent = "SFX On";
+        await playSfx("pop");
+      } else {
+        soundIcon.textContent = "🔇";
+        soundLabel.textContent = "SFX Off";
+      }
+    });
+
+    // Estado do roteiro
+    let activeSceneIndex = 0;
+    let showFullScript = false;
+    let highlightedCharacter = null;
+
+    const scriptContainer = document.getElementById("scriptContainer");
+    const sceneTabs = Array.from(document.querySelectorAll(".scene-tab"));
+    const prevSceneBtn = document.getElementById("prevSceneBtn");
+    const nextSceneBtn = document.getElementById("nextSceneBtn");
+    const sceneCounter = document.getElementById("sceneCounter");
+    const viewModeAllBtn = document.getElementById("viewModeAllBtn");
+    const viewModeFullBtn = document.getElementById("viewModeFullBtn");
+
+    function renderSceneCard(scene) {
+      const card = document.createElement("article");
+      card.className = "rounded-3xl bg-stone-900 border-2 border-stone-800 p-5 sm:p-8 comic-card";
+
+      const headerHtml = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-stone-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">${scene.tag}</span>
+            <h3 class="font-display text-2xl sm:text-3xl text-white mt-0.5">${scene.title}</h3>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${scene.characters.map(c => {
+              const isMatch = highlightedCharacter === c;
+              return `<span class="px-2.5 py-1 rounded-full text-xs font-bold ${isMatch ? "bg-amber-400 text-stone-950" : "bg-stone-800 text-stone-300"}">${c}</span>`;
+            }).join("")}
+          </div>
+        </div>
+      `;
+
+      const figureHtml = scene.image ? `
+        <figure class="mb-7 rounded-2xl overflow-hidden bg-stone-950 border border-stone-700">
+          <img
+            src="${scene.image}"
+            alt="${scene.caption}"
+            onerror="this.src='https://placehold.co/960x540/292524/f59e0b?text=Cena+Ilustrada'"
+            class="w-full max-h-[440px] object-cover"
+          />
+          <figcaption class="px-4 py-3 text-xs sm:text-sm text-stone-300 bg-stone-950/90 border-t border-stone-800">
+            <strong class="text-amber-400">Ilustração:</strong> ${scene.caption}
+          </figcaption>
+        </figure>
+      ` : "";
+
+      const blocksHtml = scene.blocks.map(block => {
+        if (block.type === "action") {
+          return `<p class="text-stone-300 text-sm sm:text-base leading-relaxed my-4">${block.text}</p>`;
+        }
+        const isCharFocused = highlightedCharacter && block.char.toLowerCase().includes(highlightedCharacter.toLowerCase());
+        const focusClass = isCharFocused
+          ? "bg-amber-500/10 border-l-4 border-amber-400 rounded-r-xl py-2.5 px-4 my-4"
+          : "my-4 pl-3 sm:pl-6 border-l-2 border-stone-800";
+
+        return `
+          <div class="${focusClass} transition-colors">
+            <p class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-300">${block.char}</p>
+            ${block.paren ? `<p class="text-xs sm:text-sm italic text-stone-400 mt-0.5">${block.paren}</p>` : ""}
+            <p class="text-stone-100 text-sm sm:text-base leading-relaxed mt-1">${block.speech}</p>
+          </div>
+        `;
+      }).join("");
+
+      card.innerHTML = headerHtml + figureHtml + blocksHtml;
+      return card;
+    }
+
+    function updateScriptDisplay() {
+      scriptContainer.innerHTML = "";
+
+      if (showFullScript) {
+        SCENES_DATA.forEach(scene => {
+          scriptContainer.appendChild(renderSceneCard(scene));
+        });
+        const endBanner = document.createElement("div");
+        endBanner.className = "rounded-2xl bg-amber-500/15 border border-amber-400/40 p-5 text-center font-display text-3xl text-amber-300";
+        endBanner.textContent = "FIM DO PILOTO 01 — TROPINHA DA OBRA";
+        scriptContainer.appendChild(endBanner);
+        sceneCounter.textContent = "Exibindo todas as 4 cenas";
+      } else {
+        scriptContainer.appendChild(renderSceneCard(SCENES_DATA[activeSceneIndex]));
+        sceneCounter.textContent = `Cena ${activeSceneIndex + 1} de ${SCENES_DATA.length}`;
+      }
+
+      sceneTabs.forEach((tab, idx) => {
+        if (!showFullScript && idx === activeSceneIndex) {
+          tab.classList.add("scene-pill-active");
+          tab.classList.remove("bg-stone-900", "text-stone-200", "border-stone-800");
+        } else {
+          tab.classList.remove("scene-pill-active");
+          tab.classList.add("bg-stone-900", "text-stone-200", "border-stone-800");
+        }
+      });
+
+      prevSceneBtn.disabled = showFullScript || activeSceneIndex === 0;
+      nextSceneBtn.disabled = showFullScript || activeSceneIndex === SCENES_DATA.length - 1;
+    }
+
+    sceneTabs.forEach(tab => {
+      tab.addEventListener("click", async () => {
+        showFullScript = false;
+        activeSceneIndex = Number(tab.dataset.scene);
+        viewModeAllBtn.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-stone-950 border border-amber-300 cursor-pointer";
+        viewModeFullBtn.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-800 text-stone-200 border border-stone-700 hover:bg-stone-700 cursor-pointer";
+        updateScriptDisplay();
+        await playSfx("pop");
+      });
+    });
+
+    prevSceneBtn.addEventListener("click", async () => {
+      if (activeSceneIndex > 0) {
+        activeSceneIndex -= 1;
+        updateScriptDisplay();
+        await playSfx("pop");
+      }
+    });
+
+    nextSceneBtn.addEventListener("click", async () => {
+      if (activeSceneIndex < SCENES_DATA.length - 1) {
+        activeSceneIndex += 1;
+        updateScriptDisplay();
+        await playSfx("pop");
+      }
+    });
+
+    viewModeAllBtn.addEventListener("click", () => {
+      showFullScript = false;
+      viewModeAllBtn.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-stone-950 border border-amber-300 cursor-pointer";
+      viewModeFullBtn.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-800 text-stone-200 border border-stone-700 hover:bg-stone-700 cursor-pointer";
+      updateScriptDisplay();
+    });
+
+    viewModeFullBtn.addEventListener("click", () => {
+      showFullScript = true;
+      viewModeFullBtn.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-stone-950 border border-amber-300 cursor-pointer";
+      viewModeAllBtn.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-800 text-stone-200 border border-stone-700 hover:bg-stone-700 cursor-pointer";
+      updateScriptDisplay();
+    });
+
+    // Interação dos cards de personagens
+    const castCards = Array.from(document.querySelectorAll(".cast-card"));
+    const spotlightEmoji = document.getElementById("spotlightEmoji");
+    const spotlightTitle = document.getElementById("spotlightTitle");
+    const spotlightDesc = document.getElementById("spotlightDesc");
+    const filterByCharBtn = document.getElementById("filterByCharBtn");
+
+    castCards.forEach(card => {
+      card.addEventListener("click", async () => {
+        const charName = card.dataset.char;
+        highlightedCharacter = highlightedCharacter === charName ? null : charName;
+
+        castCards.forEach(c => {
+          if (c.dataset.char === highlightedCharacter) {
+            c.classList.add("border-amber-400", "ring-2", "ring-amber-400/40");
+          } else {
+            c.classList.remove("border-amber-400", "ring-2", "ring-amber-400/40");
+          }
+        });
+
+        if (highlightedCharacter && CHARACTER_SPOTLIGHTS[highlightedCharacter]) {
+          const info = CHARACTER_SPOTLIGHTS[highlightedCharacter];
+          spotlightEmoji.textContent = info.emoji;
+          spotlightTitle.textContent = info.title;
+          spotlightDesc.textContent = info.desc;
+          filterByCharBtn.textContent = `Destaque ativo: ${highlightedCharacter} (Limpar)`;
+        } else {
+          spotlightEmoji.textContent = "🎬";
+          spotlightTitle.textContent = "Dica de leitura do roteiro";
+          spotlightDesc.textContent = "Toque em qualquer personagem acima para ver sua função exata na virada da história.";
+          filterByCharBtn.textContent = "Ver cenas do personagem";
+        }
+
+        updateScriptDisplay();
+        await playSfx("pop");
+      });
+    });
+
+    filterByCharBtn.addEventListener("click", () => {
+      if (highlightedCharacter) {
+        highlightedCharacter = null;
+        castCards.forEach(c => c.classList.remove("border-amber-400", "ring-2", "ring-amber-400/40"));
+        spotlightEmoji.textContent = "🎬";
+        spotlightTitle.textContent = "Dica de leitura do roteiro";
+        spotlightDesc.textContent = "Toque em qualquer personagem acima para ver sua função exata na virada da história.";
+        filterByCharBtn.textContent = "Ver cenas do personagem";
+        updateScriptDisplay();
+      } else {
+        document.getElementById("roteiro").scrollIntoView({ behavior: "smooth" });
+      }
+    });
+
+    // Simulador interativo Diária x Empreitada
+    let simMode = "diaria";
+    const modeDiariaBtn = document.getElementById("modeDiariaBtn");
+    const modeEmpreitadaBtn = document.getElementById("modeEmpreitadaBtn");
+    const simPosture = document.getElementById("simPosture");
+    const simQuote = document.getElementById("simQuote");
+    const simTiles = document.getElementById("simTiles");
+    const simMortar = document.getElementById("simMortar");
+    const simStatusBadge = document.getElementById("simStatusBadge");
+    const floorTilesGrid = document.getElementById("floorTilesGrid");
+    const floorFeedback = document.getElementById("floorFeedback");
+
+    function renderFloorTiles() {
+      floorTilesGrid.innerHTML = "";
+      for (let i = 0; i < 8; i++) {
+        const isLaid = simMode === "empreitada" ? true : i < 4;
+        const tileBtn = document.createElement("button");
+        tileBtn.type = "button";
+        tileBtn.className = isLaid
+          ? "h-20 sm:h-24 rounded-xl bg-amber-100 text-stone-900 border-2 border-amber-300 shadow-inner flex flex-col items-center justify-center p-2 font-bold text-xs transition hover:scale-[1.02] cursor-pointer"
+          : "h-20 sm:h-24 rounded-xl bg-stone-950/80 text-stone-500 border border-dashed border-stone-700 flex flex-col items-center justify-center p-2 text-xs cursor-pointer";
+
+        tileBtn.innerHTML = isLaid
+          ? `<span class="text-lg">⬜</span><span class="mt-1">Peça #${i + 1}</span>`
+          : `<span>Vazio</span><span class="text-[10px] opacity-70">Na calma...</span>`;
+
+        tileBtn.addEventListener("click", async () => {
+          if (!isLaid) {
+            floorFeedback.innerHTML = `<strong class="text-amber-300">Na diária:</strong> Tião ainda tá passando pincel fino na peça anterior.`;
+            await playSfx("pop");
+            return;
+          }
+
+          if (simMode === "diaria") {
+            floorFeedback.innerHTML = `<strong class="text-emerald-400">Firme no prumo!</strong> Assentada com calma e atenção máxima na diária.`;
+            await playSfx("ploc");
+          } else {
+            tileBtn.classList.remove("shake-crack");
+            void tileBtn.offsetWidth;
+            tileBtn.classList.add("shake-crack");
+            tileBtn.classList.remove("bg-amber-100", "text-stone-900");
+            tileBtn.classList.add("bg-rose-200", "text-rose-950", "border-rose-400");
+            tileBtn.innerHTML = `
+              <span class="text-base">⚫⚫⚫⚫⚫</span>
+              <span class="text-[11px] font-extrabold mt-1">CRACK! 5 BOLINHAS</span>
+            `;
+            floorFeedback.innerHTML = `<strong class="text-rose-400">TOC-TOC-CRACK!</strong> A peça gangorrou sobre cinco bolinhas de argamassa! Tião chama isso de <em>"Assentamento no Pingo"</em>.`;
+            await playSfx("crack");
+          }
+        });
+
+        floorTilesGrid.appendChild(tileBtn);
+      }
+    }
+
+    function setSimMode(mode) {
+      simMode = mode;
+      if (mode === "diaria") {
+        modeDiariaBtn.className = "px-5 py-2.5 rounded-xl font-extrabold text-sm bg-amber-500 text-stone-950 border-2 border-amber-200 cursor-pointer transition";
+        modeEmpreitadaBtn.className = "px-5 py-2.5 rounded-xl font-bold text-sm bg-stone-800 text-stone-200 border border-stone-700 hover:bg-stone-700 cursor-pointer transition";
+        simPosture.textContent = "ARTISTA DO ALINHAMENTO MOLECULAR";
+        simQuote.textContent = '"Oxente, piso assentado na correria cria trauma emocional."';
+        simTiles.textContent = "04 PEÇAS";
+        simMortar.textContent = "CAPRICHADA";
+        simStatusBadge.textContent = "Ritmo: Lento";
+        simStatusBadge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300";
+        floorFeedback.textContent = "Modo Diária ativo: poucas peças assentadas com lupa, fio dental e muita conversa.";
+      } else {
+        modeEmpreitadaBtn.className = "px-5 py-2.5 rounded-xl font-extrabold text-sm bg-orange-500 text-stone-950 border-2 border-orange-200 cursor-pointer transition";
+        modeDiariaBtn.className = "px-5 py-2.5 rounded-xl font-bold text-sm bg-stone-800 text-stone-200 border border-stone-700 hover:bg-stone-700 cursor-pointer transition";
+        simPosture.textContent = "FURACÃO DO ASSENTAMENTO NO PINGO";
+        simQuote.textContent = '"Cinco pinguinhos de massa e pronto, cabra! Serviço ligeiro!"';
+        simTiles.textContent = "SALA TODA";
+        simMortar.textContent = "5 PINGUINHOS";
+        simStatusBadge.textContent = "Ritmo: Turbo";
+        simStatusBadge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-orange-500/20 text-orange-300";
+        floorFeedback.textContent = "Modo Empreitada ativo: sala pronta antes do meio-dia! Clique nas peças para testar o piso.";
+      }
+      renderFloorTiles();
+    }
+
+    modeDiariaBtn.addEventListener("click", async () => {
+      setSimMode("diaria");
+      await playSfx("pop");
+    });
+
+    modeEmpreitadaBtn.addEventListener("click", async () => {
+      setSimMode("empreitada");
+      await playSfx("ploc");
+    });
+
+    // Animação suave de entrada ao rolar a página
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    document.querySelectorAll(".reveal-item").forEach(el => observer.observe(el));
+
+    // Inicialização
+    updateScriptDisplay();
+    renderFloorTiles();
+  </script>
+</body>
+</html>
